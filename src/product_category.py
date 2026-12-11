@@ -1,11 +1,18 @@
-class Product:
+from src.base_product import BaseProduct
+from src.print_mixin import PrintMixin
+
+
+class Product(BaseProduct, PrintMixin):
     """Класс содержащий информацию о продукте"""
 
     def __init__(self, name: str, description: str, price: float, quantity: int) -> None:
         self.name = name
         self.description = description
         self.__price = price
+        if quantity <= 0:
+            raise ValueError("Товар с нулевым количеством не может быть добавлен")
         self.quantity = quantity
+        super().__init__()
 
     def __str__(self) -> str:
         return f"{self.name}, {self.__price:g} руб. Остаток: {self.quantity} шт."
@@ -58,7 +65,7 @@ class Category:
     products_count = 0
     category_count = 0
 
-    def __init__(self, name: str, description: str, prod: list) -> None:
+    def __init__(self, name: str, description: str, prod: list[Product]) -> None:
         self.name = name
         self.description = description
         self.__prod = prod
@@ -87,34 +94,8 @@ class Category:
     def product_list(self) -> list[Product]:
         return self.__prod
 
-
-# if __name__ == "__main__":  # pragma: no cover
-#     with open(
-#         r"C:\Users\usger\PycharmProjects\e_commerce\data\products.json",
-#         "r",
-#         encoding="UTF-8",
-#     ) as f:
-#         product = json.load(f)
-#     categories = []
-#     for category_data in product:
-#         products = []
-#         for product_data in category_data["products"]:
-#             product = Product(
-#                 product_data["name"],
-#                 product_data["description"],
-#                 product_data["price"],
-#                 product_data["quantity"],
-#             )
-#             products.append(product)
-#
-#             print(product.name)
-#             print(product.description)
-#             print(product.price)
-#             print(product.quantity)
-#
-#         category = Category(category_data["name"], category_data["description"], products)
-#         categories.append(category)
-#
-#         print(category.name)
-#         print(category.description)
-#         print(category.products)
+    def average_product_price(self) -> float:
+        try:
+            return sum([product.price for product in self.__prod]) / len(self.__prod)
+        except ZeroDivisionError:
+            return 0

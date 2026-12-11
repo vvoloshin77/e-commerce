@@ -23,9 +23,10 @@ def test_price_setter_negative(capsys: pytest.CaptureFixture[str]) -> None:
         210000.0,
         6,
     )
+    # capsys.readouterr()
     pr.price = -180000.0
     message = capsys.readouterr()
-    assert message.out.strip() == "Цена не должна быть нулевая или отрицательная"
+    assert message.out.strip().split("\n")[-1] == "Цена не должна быть нулевая или отрицательная"
     assert pr.price == 210000.0
 
 
@@ -36,10 +37,11 @@ def test_price_decrease_cancel(monkeypatch: pytest.MonkeyPatch, capsys: pytest.C
         210000.0,
         5,
     )
+    # capsys.readouterr()
     monkeypatch.setattr("builtins.input", lambda _: "n")
     pr.price = 180000.0
     message = capsys.readouterr()
-    assert message.out.strip() == "Корректировка цены отменена"
+    assert message.out.strip().split("\n")[-1] == "Корректировка цены отменена"
     assert pr.price == 210000.0
 
 
@@ -211,3 +213,18 @@ def test_add_smartphone_and_product(smartphone: Smartphone, products_smart: Prod
 def test_add_smartphone_and_smartphone(smartphone: Smartphone) -> None:
     sm = Smartphone("Смартфоны", "Супер", 50505, 990, "vg", "iphone", "256GB", "sky")
     assert smartphone + sm == 900 * 4 + 50505 * 990
+
+
+def test_product_zero_quantity() -> None:
+    with pytest.raises(ValueError):
+        Product("Пхипхифон", "fififa", 50.05, 0)
+
+
+def test_empty_category() -> None:
+    category_1 = Category("Mjbebfej", "ndndnndndn", [])
+    assert category_1.average_product_price() == 0
+
+
+def test_average_product_price(smartphone: Smartphone) -> None:
+    category_ = Category("Pol", "Pol", [smartphone])
+    assert category_.average_product_price() == pytest.approx(900)
